@@ -2,5 +2,9 @@ venv/
 __pycache__/
 *.pyc
 *.mp3
-data/raw_landmarks/
+data/raw_batches/
+data/processed/
+data/sample_videos/
+models/*.keras
+models/*.task
 .DS_Store

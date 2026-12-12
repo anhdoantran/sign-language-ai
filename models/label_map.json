@@ -1,0 +1,402 @@
+{
+  "0": {
+    "id": 0,
+    "gloss": "Nghe"
+  },
+  "1": {
+    "id": 1,
+    "gloss": "Thức dậy"
+  },
+  "2": {
+    "id": 2,
+    "gloss": "Dễ"
+  },
+  "3": {
+    "id": 3,
+    "gloss": "Nặng"
+  },
+  "4": {
+    "id": 4,
+    "gloss": "Bệnh viện"
+  },
+  "5": {
+    "id": 5,
+    "gloss": "Nhà"
+  },
+  "6": {
+    "id": 6,
+    "gloss": "Trường học"
+  },
+  "7": {
+    "id": 7,
+    "gloss": "Chạy"
+  },
+  "8": {
+    "id": 8,
+    "gloss": "Mùa hè"
+  },
+  "9": {
+    "id": 9,
+    "gloss": "Xa"
+  },
+  "10": {
+    "id": 10,
+    "gloss": "Ngày"
+  },
+  "11": {
+    "id": 11,
+    "gloss": "Cảm ơn"
+  },
+  "12": {
+    "id": 12,
+    "gloss": "Nghỉ ngơi"
+  },
+  "13": {
+    "id": 13,
+    "gloss": "Nắng"
+  },
+  "14": {
+    "id": 14,
+    "gloss": "Đi"
+  },
+  "15": {
+    "id": 15,
+    "gloss": "Khóc"
+  },
+  "16": {
+    "id": 16,
+    "gloss": "Ăn"
+  },
+  "17": {
+    "id": 17,
+    "gloss": "Ướt"
+  },
+  "18": {
+    "id": 18,
+    "gloss": "Nhẹ"
+  },
+  "19": {
+    "id": 19,
+    "gloss": "Anh"
+  },
+  "20": {
+    "id": 20,
+    "gloss": "Em"
+  },
+  "21": {
+    "id": 21,
+    "gloss": "Thơm"
+  },
+  "22": {
+    "id": 22,
+    "gloss": "Đồng ý"
+  },
+  "23": {
+    "id": 23,
+    "gloss": "Chị"
+  },
+  "24": {
+    "id": 24,
+    "gloss": "Rửa tay"
+  },
+  "25": {
+    "id": 25,
+    "gloss": "Thích"
+  },
+  "26": {
+    "id": 26,
+    "gloss": "Cho"
+  },
+  "27": {
+    "id": 27,
+    "gloss": "Giường"
+  },
+  "28": {
+    "id": 28,
+    "gloss": "Làm việc"
+  },
+  "29": {
+    "id": 29,
+    "gloss": "Lạnh"
+  },
+  "30": {
+    "id": 30,
+    "gloss": "Muốn"
+  },
+  "31": {
+    "id": 31,
+    "gloss": "Nghề nghiệp"
+  },
+  "32": {
+    "id": 32,
+    "gloss": "Cô"
+  },
+  "33": {
+    "id": 33,
+    "gloss": "Máy giặt"
+  },
+  "34": {
+    "id": 34,
+    "gloss": "Quạt (đứng)"
+  },
+  "35": {
+    "id": 35,
+    "gloss": "Xôi"
+  },
+  "36": {
+    "id": 36,
+    "gloss": "Bây giờ"
+  },
+  "37": {
+    "id": 37,
+    "gloss": "Con heo"
+  },
+  "38": {
+    "id": 38,
+    "gloss": "Hẹp"
+  },
+  "39": {
+    "id": 39,
+    "gloss": "Taxi"
+  },
+  "40": {
+    "id": 40,
+    "gloss": "Ô tô"
+  },
+  "41": {
+    "id": 41,
+    "gloss": "Bố"
+  },
+  "42": {
+    "id": 42,
+    "gloss": "Chủ nhật"
+  },
+  "43": {
+    "id": 43,
+    "gloss": "Cái đèn"
+  },
+  "44": {
+    "id": 44,
+    "gloss": "Dơ"
+  },
+  "45": {
+    "id": 45,
+    "gloss": "Hát"
+  },
+  "46": {
+    "id": 46,
+    "gloss": "Màu vàng"
+  },
+  "47": {
+    "id": 47,
+    "gloss": "Ngày Nhà giáo Việt Nam"
+  },
+  "48": {
+    "id": 48,
+    "gloss": "Thú vị"
+  },
+  "49": {
+    "id": 49,
+    "gloss": "Chú ý"
+  },
+  "50": {
+    "id": 50,
+    "gloss": "Cái bàn"
+  },
+  "51": {
+    "id": 51,
+    "gloss": "Dì"
+  },
+  "52": {
+    "id": 52,
+    "gloss": "Màu nâu"
+  },
+  "53": {
+    "id": 53,
+    "gloss": "Máy điều hòa"
+  },
+  "54": {
+    "id": 54,
+    "gloss": "Mùa đông"
+  },
+  "55": {
+    "id": 55,
+    "gloss": "Nói"
+  },
+  "56": {
+    "id": 56,
+    "gloss": "Tivi"
+  },
+  "57": {
+    "id": 57,
+    "gloss": "Tỉnh"
+  },
+  "58": {
+    "id": 58,
+    "gloss": "Đau"
+  },
+  "59": {
+    "id": 59,
+    "gloss": "Đẹp (người)"
+  },
+  "60": {
+    "id": 60,
+    "gloss": "Cháu"
+  },
+  "61": {
+    "id": 61,
+    "gloss": "Cửa sổ"
+  },
+  "62": {
+    "id": 62,
+    "gloss": "Dài"
+  },
+  "63": {
+    "id": 63,
+    "gloss": "Nên"
+  },
+  "64": {
+    "id": 64,
+    "gloss": "Tiếp tục"
+  },
+  "65": {
+    "id": 65,
+    "gloss": "Tàu hỏa"
+  },
+  "66": {
+    "id": 66,
+    "gloss": "Từ chối"
+  },
+  "67": {
+    "id": 67,
+    "gloss": "Bác"
+  },
+  "68": {
+    "id": 68,
+    "gloss": "Ghét"
+  },
+  "69": {
+    "id": 69,
+    "gloss": "Gió"
+  },
+  "70": {
+    "id": 70,
+    "gloss": "Gối (đầu)"
+  },
+  "71": {
+    "id": 71,
+    "gloss": "Mùa thu"
+  },
+  "72": {
+    "id": 72,
+    "gloss": "Nhạt"
+  },
+  "73": {
+    "id": 73,
+    "gloss": "Thứ sáu"
+  },
+  "74": {
+    "id": 74,
+    "gloss": "Xem"
+  },
+  "75": {
+    "id": 75,
+    "gloss": "Bánh chưng"
+  },
+  "76": {
+    "id": 76,
+    "gloss": "Bánh tét"
+  },
+  "77": {
+    "id": 77,
+    "gloss": "Cái chảo"
+  },
+  "78": {
+    "id": 78,
+    "gloss": "Cái nồi"
+  },
+  "79": {
+    "id": 79,
+    "gloss": "Cậu"
+  },
+  "80": {
+    "id": 80,
+    "gloss": "Giàu"
+  },
+  "81": {
+    "id": 81,
+    "gloss": "Họ hàng"
+  },
+  "82": {
+    "id": 82,
+    "gloss": "Ngày Quốc tế Phụ nữ"
+  },
+  "83": {
+    "id": 83,
+    "gloss": "Ngọt"
+  },
+  "84": {
+    "id": 84,
+    "gloss": "Nồi cơm điện"
+  },
+  "85": {
+    "id": 85,
+    "gloss": "Uống"
+  },
+  "86": {
+    "id": 86,
+    "gloss": "Xin lỗi"
+  },
+  "87": {
+    "id": 87,
+    "gloss": "Bác sĩ"
+  },
+  "88": {
+    "id": 88,
+    "gloss": "Cái cửa"
+  },
+  "89": {
+    "id": 89,
+    "gloss": "Trường Đại học"
+  },
+  "90": {
+    "id": 90,
+    "gloss": "Tủ lạnh"
+  },
+  "91": {
+    "id": 91,
+    "gloss": "Bà nội"
+  },
+  "92": {
+    "id": 92,
+    "gloss": "Chú"
+  },
+  "93": {
+    "id": 93,
+    "gloss": "Lễ tân"
+  },
+  "94": {
+    "id": 94,
+    "gloss": "Rộng"
+  },
+  "95": {
+    "id": 95,
+    "gloss": "Sớm"
+  },
+  "96": {
+    "id": 96,
+    "gloss": "Tường"
+  },
+  "97": {
+    "id": 97,
+    "gloss": "Ông nội"
+  },
+  "98": {
+    "id": 98,
+    "gloss": "Đồ dùng"
+  },
+  "99": {
+    "id": 99,
+    "gloss": "Chìa khóa"
+  }
+}
