@@ -1,7 +1,8 @@
 {
-  "best_model": "Conv1D_BiGRU",
+  "best_model": "Conv1D_BiGRU (Hand-Invariant)",
   "num_classes": 100,
   "sequence_length": 20,
   "num_features": 378,
-  "test_top1_acc": 72.67
+  "test_top1_acc": 72.61,
+  "test_top5_acc": 91.29
 }

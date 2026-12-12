@@ -5,6 +5,7 @@ __pycache__/
 data/raw_batches/
 data/processed/
 data/sample_videos/
+data/raw_landmarks/
 models/*.keras
 models/*.task
 .DS_Store

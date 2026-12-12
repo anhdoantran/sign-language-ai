@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSL AI — Nhận diện Ngôn ngữ Ký hiệu Việt Nam (100 từ)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273449;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding: 16px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px 20px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 16px;
+    }
+    header h1 { font-size: 1.2rem; color: var(--accent); }
+    header p { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: var(--card-2); border: 1px solid var(--border); padding: 6px 12px;
+      border-radius: 999px; font-size: 0.8rem; color: #e2e8f0;
+    }
+    .badge strong { color: var(--green); }
+
+    .layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 1050px) { .layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .panel-title {
+      font-size: 0.98rem; font-weight: 600; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    /* Camera Stage */
+    .stage {
+      position: relative; width: 100%; aspect-ratio: 4 / 3; background: #020617;
+      border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .stage video, .stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; pointer-events: none; z-index: 5;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .hud-bottom {
+      position: absolute; bottom: 10px; left: 10px; right: 10px; z-index: 5; pointer-events: none;
+    }
+    .progress-wrap { background: rgba(15,23,42,0.75); border-radius: 8px; padding: 6px 10px; }
+    .progress-bar { height: 6px; background: #334155; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.08s; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    button {
+      border: none; border-radius: 9px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.88rem; transition: opacity 0.15s, transform 0.1s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-muted { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .ctrl-inline { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--muted); margin-left: auto; }
+    .ctrl-inline input[type="range"] { width: 95px; accent-color: var(--accent); }
+
+    /* Predictions + Sentence */
+    .pred-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .pred-card {
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; text-align: center; cursor: pointer;
+    }
+    .pred-card.top1 { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .pred-word { font-size: 1.05rem; font-weight: 700; color: #fff; }
+    .pred-conf { font-size: 0.8rem; color: var(--accent); margin-top: 4px; }
+
+    .sentence-box {
+      margin-top: 14px; background: #0b1220; border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .sentence-text {
+      min-height: 44px; font-size: 1.25rem; font-weight: 600; color: #f8fafc;
+      line-height: 1.5; word-break: break-word;
+    }
+    .sentence-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+
+    /* Dictionary Sidebar */
+    .search-input {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: #0b1220; color: #fff; font-size: 0.9rem; margin-bottom: 10px;
+    }
+    .sample-player {
+      background: #0b1220; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 12px;
+    }
+    .sample-player img { width: 100%; height: 220px; object-fit: contain; border-radius: 8px; background: #000; display: block;  }
+    .sample-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-top: 8px; flex-wrap: wrap;
+    }
+    .test-result {
+      margin-top: 8px; font-size: 0.84rem; color: #cbd5e1;
+      background: var(--card-2); padding: 8px 10px; border-radius: 8px; display: none;
+    }
+    .word-list {
+      max-height: 360px; overflow-y: auto; display: grid;
+      grid-template-columns: repeat(2, 1fr); gap: 6px; padding-right: 4px;
+    }
+    .word-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 0.85rem; cursor: pointer; text-align: left; color: var(--text);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .word-item:hover, .word-item.active { border-color: var(--accent); background: rgba(56,189,248,0.16); }
+    .word-id { font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Hệ thống AI Nhận diện Ngôn ngữ Ký hiệu Việt Nam (VSL — 100 Từ)</h1>
+      <p>Đồ án Cơ sở 2 — Trần Anh Đoàn (MSSV: 234818) • MediaPipe Hands + Conv1D-BiGRU + gTTS</p>
+    </div>
+    <div class="badges">
+      <span class="badge">Mô hình: <strong id="metaModel">Đang tải...</strong></span>
+      <span class="badge">Từ vựng: <strong id="metaClasses">100</strong></span>
+      <span class="badge">Độ chính xác Test: <strong id="metaAcc">--%</strong></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Cột trái: Webcam & Phiên dịch -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Camera nhận diện thời gian thực</span>
+        <span id="statusText" style="font-size:0.82rem; color:var(--muted);">Chưa bật camera</span>
+      </div>
+
+      <div class="stage">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="hud-top">
+          <div class="pill" id="handBadge">Bàn tay: Chưa phát hiện</div>
+          <div class="pill" id="perfBadge">FPS: 0 | AI: 0 ms</div>
+        </div>
+        <div class="hud-bottom">
+          <div class="progress-wrap">
+            <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+              <span>Bộ đệm chuỗi cử chỉ</span>
+              <span id="bufLabel">0 / 20 khung hình</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="bufFill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn-primary" id="btnToggleCam">Bật Camera</button>
+        <button class="btn-muted" id="btnResetBuf">Đặt lại cử chỉ</button>
+        <label style="font-size:0.84rem; display:flex; align-items:center; gap:5px; cursor:pointer;">
+          <input type="checkbox" id="chkAutoSpeak" checked /> Tự đọc tiếng Việt
+        </label>
+        <label style="font-size:0.84rem; display:flex; align-items:center; gap:5px; cursor:pointer;" title="Bật nếu cử chỉ bị ngược trái/phải so với video mẫu">
+          <input type="checkbox" id="chkMirrorAI" /> Lật gương AI
+        </label>
+        <div class="ctrl-inline">
+          <span>Ngưỡng: <strong id="threshVal">55%</strong></span>
+          <input type="range" id="threshSlider" min="30" max="90" value="55" />
+        </div>
+      </div>
+
+      <div class="pred-grid" id="predGrid">
+        <div class="pred-card top1"><div class="pred-word">—</div><div class="pred-conf">Top 1</div></div>
+        <div class="pred-card"><div class="pred-word">—</div><div class="pred-conf">Top 2</div></div>
+        <div class="pred-card"><div class="pred-word">—</div><div class="pred-conf">Top 3</div></div>
+      </div>
+
+      <div class="sentence-box">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">
+          Văn bản phiên dịch (bấm trực tiếp vào Top 1–3 ở trên để thêm nhanh nếu cần):
+        </div>
+        <div class="sentence-text" id="sentenceText">...</div>
+        <div class="sentence-actions">
+          <button class="btn-green" id="btnSpeakAll">Đọc cả câu (gTTS)</button>
+          <button class="btn-muted" id="btnBackspace">Xóa từ cuối</button>
+          <button class="btn-danger" id="btnClear">Xóa tất cả</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Thư viện 100 video mẫu -->
+    <div class="panel">
+      <div class="panel-title">
+        <span>Từ điển 100 ký hiệu mẫu</span>
+        <span style="font-size:0.78rem; color:var(--muted);">Xem & làm theo</span>
+      </div>
+
+      <div class="sample-player">
+        <img id="sampleStream" alt="Video mẫu ngôn ngữ ký hiệu" />
+        <div class="sample-meta">
+          <div>
+            <div style="font-size:0.75rem; color:var(--muted);">Từ đang xem:</div>
+            <strong id="sampleTitle" style="font-size:1.05rem; color:var(--accent);">Chọn 1 từ bên dưới</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-muted" id="btnSpeakSample" style="padding:7px 10px; font-size:0.8rem;">Nghe đọc</button>
+            <button class="btn-primary" id="btnTestSample" style="padding:7px 10px; font-size:0.8rem;">Thử AI video này</button>
+          </div>
+        </div>
+        <div class="test-result" id="sampleTestResult"></div>
+      </div>
+
+      <input type="text" class="search-input" id="searchWord" placeholder="Tìm nhanh trong 100 từ (vd: Cảm ơn, Bệnh viện, Ăn...)" />
+      <div class="word-list" id="wordList"></div>
+    </div>
+  </div>
+
+  <canvas id="captureCanvas" width="320" height="240" style="display:none;"></canvas>
+  <audio id="ttsAudio" style="display:none;"></audio>
+
+  <script>
+    const HAND_CONNECTIONS = [
+      [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+      [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]
+    ];
+
+    const videoEl = document.getElementById("webcam");
+    const overlayEl = document.getElementById("overlay");
+    const overlayCtx = overlayEl.getContext("2d");
+    const capCanvas = document.getElementById("captureCanvas");
+    const capCtx = capCanvas.getContext("2d");
+    const ttsAudio = document.getElementById("ttsAudio");
+
+    let stream = null;
+    let ws = null;
+    let sendTimer = null;
+    let waitingReply = false;
+    let allWords = [];
+    let selectedWord = null;
+    let sentenceWords = [];
+    let frameTicks = [];
+
+    // 1. Nạp danh sách 100 từ & metadata mô hình
+    async function loadAppInfo() {
+      const res = await fetch("/api/info");
+      const data = await res.json();
+      allWords = data.words || [];
+      document.getElementById("metaModel").textContent = data.model_meta?.best_model || "Conv1D_BiGRU";
+      document.getElementById("metaClasses").textContent = data.num_classes;
+      document.getElementById("metaAcc").textContent = (data.model_meta?.test_top1_acc ?? "--") + "%";
+      renderWordList(allWords);
+      if (allWords.length > 0) selectWord(allWords[0]);
+    }
+
+    function renderWordList(list) {
+      const container = document.getElementById("wordList");
+      container.innerHTML = "";
+      list.forEach(w => {
+        const btn = document.createElement("button");
+        btn.className = "word-item" + (selectedWord && selectedWord.id === w.id ? " active" : "");
+        btn.innerHTML = `<span>${w.gloss}</span><span class="word-id">#${w.id}</span>`;
+        btn.onclick = () => selectWord(w);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectWord(w) {
+        selectedWord = w;
+        document.getElementById("sampleTitle").textContent = `${w.gloss} (#${w.id})`;
+        const img = document.getElementById("sampleStream");
+        if (w.stream_url) {
+            img.src = `${w.stream_url}?t=${Date.now()}`;
+        }
+        document.getElementById("sampleTestResult").style.display = "none";
+        renderWordList(filterWords(document.getElementById("searchWord").value));
+    }
+
+    function filterWords(q) {
+      const s = q.trim().toLowerCase();
+      if (!s) return allWords;
+      return allWords.filter(w => w.gloss.toLowerCase().includes(s) || String(w.id) === s);
+    }
+    document.getElementById("searchWord").addEventListener("input", e => renderWordList(filterWords(e.target.value)));
+
+    // 2. Tổng hợp giọng nói tiếng Việt qua gTTS (có fallback giọng trình duyệt)
+    async function speakVietnamese(text) {
+      if (!text || !text.trim()) return;
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        });
+        if (!res.ok) throw new Error("gTTS failed");
+        const data = await res.json();
+        ttsAudio.src = data.audio_url;
+        await ttsAudio.play();
+      } catch {
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "vi-VN";
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(u);
+        }
+      }
+    }
+
+    function addWordToSentence(word, autoSpeak = true) {
+      sentenceWords.push(word);
+      document.getElementById("sentenceText").textContent = sentenceWords.join(" ");
+      if (autoSpeak && document.getElementById("chkAutoSpeak").checked) {
+        speakVietnamese(word);
+      }
+    }
+
+    // 3. Kiểm thử AI trực tiếp trên video mẫu
+    document.getElementById("btnTestSample").onclick = async () => {
+      if (!selectedWord) return;
+      const box = document.getElementById("sampleTestResult");
+      box.style.display = "block";
+      box.textContent = "Đang chạy MediaPipe + AI trên video mẫu...";
+      try {
+        const res = await fetch(`/api/test_sample/${selectedWord.id}`);
+        const data = await res.json();
+        const topStr = data.top3.map((x, idx) =>
+          `Top ${idx+1}: <strong>${x.gloss}</strong> (${(x.confidence*100).toFixed(1)}%)`
+        ).join(" • ");
+        const ok = data.top3[0].id === data.true_id;
+        box.innerHTML = `${ok ? "✅ Khớp chính xác!" : "⚠️ Top-1 lệch nhãn"} (${data.inference_ms} ms)<br>${topStr}`;
+        speakVietnamese(data.top3[0].gloss);
+      } catch (err) {
+        box.textContent = "Lỗi kiểm thử: " + err;
+      }
+    };
+    document.getElementById("btnSpeakSample").onclick = () => {
+      if (selectedWord) speakVietnamese(selectedWord.gloss);
+    };
+
+    // 4. Bật/tắt Webcam & WebSocket nhận diện thời gian thực
+    document.getElementById("btnToggleCam").onclick = () => {
+      if (stream) stopCamera();
+      else startCamera();
+    };
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        overlayEl.width = videoEl.videoWidth || 640;
+        overlayEl.height = videoEl.videoHeight || 480;
+
+        const proto = location.protocol === "https:" ? "wss" : "ws";
+        ws = new WebSocket(`${proto}://${location.host}/ws/predict`);
+        ws.onopen = () => {
+          document.getElementById("statusText").textContent = "Đang nhận diện trực tuyến";
+          document.getElementById("statusText").style.color = "var(--green)";
+          document.getElementById("btnToggleCam").textContent = "Tắt Camera";
+          document.getElementById("btnToggleCam").className = "btn-danger";
+          waitingReply = false;
+          sendTimer = setInterval(sendFrame, 75); // ~13-14 FPS gửi lên AI
+        };
+        ws.onmessage = handleServerMessage;
+        ws.onclose = () => { if (stream) stopCamera(); };
+      } catch (err) {
+        alert("Không mở được Webcam: " + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (sendTimer) { clearInterval(sendTimer); sendTimer = null; }
+      if (ws) { ws.close(); ws = null; }
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      overlayCtx.clearRect(0, 0, overlayEl.width, overlayEl.height);
+      document.getElementById("statusText").textContent = "Đã tắt camera";
+      document.getElementById("statusText").style.color = "var(--muted)";
+      document.getElementById("btnToggleCam").textContent = "Bật Camera";
+      document.getElementById("btnToggleCam").className = "btn-primary";
+    }
+
+    function sendFrame() {
+      if (!ws || ws.readyState !== WebSocket.OPEN || waitingReply || videoEl.readyState < 2) return;
+      const mirrorAI = document.getElementById("chkMirrorAI").checked;
+      capCtx.save();
+      if (mirrorAI) {
+        capCtx.translate(capCanvas.width, 0);
+        capCtx.scale(-1, 1);
+      }
+      capCtx.drawImage(videoEl, 0, 0, capCanvas.width, capCanvas.height);
+      capCtx.restore();
+
+      const dataUrl = capCanvas.toDataURL("image/jpeg", 0.72);
+      const threshold = Number(document.getElementById("threshSlider").value) / 100.0;
+      waitingReply = true;
+      ws.send(JSON.stringify({ type: "frame", image: dataUrl, threshold }));
+    }
+
+    function handleServerMessage(ev) {
+      waitingReply = false;
+      const data = JSON.parse(ev.data);
+
+      if (data.error) {
+        document.getElementById("statusText").textContent = data.error;
+        document.getElementById("statusText").style.color = "var(--red)";
+        return;
+        }
+
+      // Tính FPS thực tế
+      const now = performance.now();
+      frameTicks.push(now);
+      while (frameTicks.length && now - frameTicks[0] > 1000) frameTicks.shift();
+      document.getElementById("perfBadge").textContent = `FPS: ${frameTicks.length} | AI: ${data.inference_ms} ms`;
+
+      // Cập nhật trạng thái tay & thanh bộ đệm 20 frame
+      const hb = document.getElementById("handBadge");
+      hb.textContent = data.has_hand ? `Bàn tay: Đã phát hiện (${data.hands.length})` : "Bàn tay: Chưa phát hiện";
+      hb.style.color = data.has_hand ? "var(--green)" : "#cbd5e1";
+
+      document.getElementById("bufLabel").textContent = `${data.buffer_len} / ${data.buffer_max} khung hình`;
+      document.getElementById("bufFill").style.width = `${(data.buffer_len / data.buffer_max) * 100}%`;
+
+      // Vẽ khung xương bàn tay
+      drawHands(data.hands || []);
+
+      // Hiển thị Top-3 dự đoán
+      if (data.top3 && data.top3.length > 0) {
+        const cards = document.querySelectorAll("#predGrid .pred-card");
+        data.top3.forEach((item, idx) => {
+          if (!cards[idx]) return;
+          cards[idx].querySelector(".pred-word").textContent = item.gloss;
+          cards[idx].querySelector(".pred-conf").textContent = `Top ${idx+1} • ${(item.confidence*100).toFixed(1)}%`;
+          cards[idx].onclick = () => addWordToSentence(item.gloss, true);
+        });
+      }
+
+      // Tự động chốt từ & đọc tiếng Việt khi ổn định
+      if (data.committed_word) {
+        addWordToSentence(data.committed_word, true);
+      }
+    }
+
+    function drawHands(hands) {
+      const w = overlayEl.width, h = overlayEl.height;
+      const mirrorAI = document.getElementById("chkMirrorAI").checked;
+      overlayCtx.clearRect(0, 0, w, h);
+      if (!hands.length) return;
+
+      hands.forEach(lms => {
+        const pts = lms.map(([x, y]) => [(mirrorAI ? (1 - x) : x) * w, y * h]);
+        overlayCtx.strokeStyle = "#22c55e";
+        overlayCtx.lineWidth = 2.5;
+        HAND_CONNECTIONS.forEach(([a, b]) => {
+          overlayCtx.beginPath();
+          overlayCtx.moveTo(pts[a][0], pts[a][1]);
+          overlayCtx.lineTo(pts[b][0], pts[b][1]);
+          overlayCtx.stroke();
+        });
+        overlayCtx.fillStyle = "#38bdf8";
+        pts.forEach(([px, py]) => {
+          overlayCtx.beginPath();
+          overlayCtx.arc(px, py, 4, 0, Math.PI * 2);
+          overlayCtx.fill();
+        });
+      });
+    }
+
+    // Các nút điều khiển phụ
+    document.getElementById("threshSlider").oninput = e => {
+      document.getElementById("threshVal").textContent = e.target.value + "%";
+    };
+    document.getElementById("btnResetBuf").onclick = () => {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "reset" }));
+    };
+    document.getElementById("btnSpeakAll").onclick = () => speakVietnamese(sentenceWords.join(" "));
+    document.getElementById("btnBackspace").onclick = () => {
+      sentenceWords.pop();
+      document.getElementById("sentenceText").textContent = sentenceWords.join(" ") || "...";
+    };
+    document.getElementById("btnClear").onclick = () => {
+      sentenceWords = [];
+      document.getElementById("sentenceText").textContent = "...";
+    };
+
+    loadAppInfo();
+  </script>
+</body>
+</html>
