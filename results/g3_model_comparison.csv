@@ -1,0 +1,4 @@
+﻿Model,Features,Params,Val_Top1_%,Test_Top1_%,Test_Top5_%,Macro_Precision_%,Macro_Recall_%,Macro_F1_%,Inference_ms,Train_Min
+Optimized_LSTM,378,602660,72.07,71.82,90.63,73.23,71.74,71.65,56.48,8.26
+BiLSTM_Attention,378,824100,73.93,71.95,90.83,72.74,71.83,71.67,60.17,9.4
+Conv1D_BiGRU,378,797284,74.37,72.67,91.55,74.59,72.62,72.67,73.79,7.07
