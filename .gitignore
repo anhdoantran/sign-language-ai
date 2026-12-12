@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+*.mp3
+data/raw_landmarks/
+.DS_Store

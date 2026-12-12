@@ -1,0 +1,13 @@
+numpy==1.26.4
+opencv-contrib-python==4.11.0.86
+mediapipe==0.10.21
+tensorflow==2.18.0
+protobuf==4.25.6
+scikit-learn==1.4.2
+pandas==2.2.2
+matplotlib==3.8.4
+seaborn==0.13.2
+gTTS==2.5.1
+fastapi==0.111.0
+uvicorn==0.30.1
+python-multipart==0.0.9
